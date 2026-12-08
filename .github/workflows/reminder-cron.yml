@@ -1,0 +1,15 @@
+name: Booking Reminder Cron
+
+on:
+  schedule:
+    - cron: "0 * * * *" # Jalan setiap jam (menit ke-0)
+  workflow_dispatch: {} # Bisa dijalankan manual dari tab Actions
+
+jobs:
+  trigger-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call reminder endpoint
+        run: |
+          curl -fsS -X POST "${{ secrets.APP_URL }}/api/cron/reminder" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
