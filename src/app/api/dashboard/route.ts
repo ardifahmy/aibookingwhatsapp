@@ -1,19 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.SUPABASE_SERVICE_ROLE_KEY
-  ) {
-    return NextResponse.json({
-      configured: false,
-      tenants: [],
-      services: [],
-      bookings: [],
-      message:
-        "Environment Supabase (.env.local) belum diisi. Salin .env.local.example menjadi .env.local lalu isi kredensial Anda.",
-    });
+  const hasUrl = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const hasServiceKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+  if (!hasUrl || !hasServiceKey) {
+    const missing = [
+      !hasUrl ? "NEXT_PUBLIC_SUPABASE_URL" : null,
+      !hasServiceKey ? "SUPABASE_SERVICE_ROLE_KEY" : null,
+    ].filter(Boolean);
+
+    return NextResponse.json(
+      {
+        configured: false,
+        tenants: [],
+        services: [],
+        bookings: [],
+        message: `Variabel environment berikut belum terbaca di server: ${missing.join(", ")}. Pastikan nama variabelnya sama persis di Vercel Settings -> Environment Variables (Production), lalu Redeploy tanpa Build Cache.`,
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   try {
